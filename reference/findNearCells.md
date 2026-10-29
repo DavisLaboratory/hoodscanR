@@ -57,6 +57,7 @@ http://www.cs.umd.edu/~mount/ANN/.
 ## Examples
 
 ``` r
+
 data("spe_test")
 
 spe <- readHoodData(spe, anno_col = "celltypes")

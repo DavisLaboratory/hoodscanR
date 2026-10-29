@@ -77,6 +77,7 @@ A ggplot object.
 ## Examples
 
 ``` r
+
 data("spe_test")
 
 plotTissue(spe, color = celltypes)

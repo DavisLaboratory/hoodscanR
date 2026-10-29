@@ -68,6 +68,7 @@ object.
 ## Examples
 
 ``` r
+
 m <- matrix(abs(rnorm(1000 * 100)), 1000, 100)
 
 clust <- clustByHood(m, k = 3)

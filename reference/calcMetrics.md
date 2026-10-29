@@ -47,6 +47,7 @@ colData of the input spe, with column name as entropy and perplexity.
 ## Examples
 
 ``` r
+
 data("spe_test")
 
 spe <- readHoodData(spe, anno_col = "celltypes")

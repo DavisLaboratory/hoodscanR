@@ -35,6 +35,7 @@ each cellular neighborhood.
 ## Examples
 
 ``` r
+
 data("spe_test")
 
 spe <- readHoodData(spe, anno_col = "celltypes")

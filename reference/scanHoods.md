@@ -40,6 +40,7 @@ A probability matrix.
 ## Examples
 
 ``` r
+
 m <- matrix(abs(rnorm(1000 * 100)), 1000, 100)
 
 pm <- scanHoods(m)

@@ -74,6 +74,7 @@ A ggplot object.
 ## Examples
 
 ``` r
+
 data("spe_test")
 
 spe <- readHoodData(spe, anno_col = "celltypes")

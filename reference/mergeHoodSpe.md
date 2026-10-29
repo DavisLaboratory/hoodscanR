@@ -30,6 +30,7 @@ saved in the colData of the SpatialExperiment object.
 ## Examples
 
 ``` r
+
 data("spe_test")
 
 spe <- readHoodData(spe, anno_col = "celltypes")

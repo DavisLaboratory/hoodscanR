@@ -7,7 +7,7 @@ cellular neighborhood analysis of any spatial transcriptomics data with
 single-cell resolution.
 
 All functions in the package are built based on the
-*[SpatialExperiment](https://bioconductor.org/packages/3.22/SpatialExperiment)*
+*[SpatialExperiment](https://bioconductor.org/packages/3.23/SpatialExperiment)*
 infrastructure, allowing integration into various spatial
 transcriptomics-related packages from Bioconductor. The package can
 result in cell-level neighborhood annotation output, along with funtions
@@ -17,6 +17,7 @@ cell clustering.
 ## Installation
 
 ``` r
+
 if (!require("BiocManager", quietly = TRUE)) {
   install.packages("BiocManager")
 }
@@ -27,12 +28,14 @@ BiocManager::install("hoodscanR")
 The development version of `hoodscanR` can be installed from GitHub:
 
 ``` r
+
 devtools::install_github("DavisLaboratory/hoodscanR")
 ```
 
 ## Quick start
 
 ``` r
+
 suppressPackageStartupMessages({
   library(SummarizedExperiment)
   library(SingleCellExperiment)
@@ -50,12 +53,14 @@ The `readHoodData` function can format the spatialExperiment input
 object as desired for all other functions in the `hoodscanR` package.
 
 ``` r
+
 data("spe_test")
 
 spe <- readHoodData(spe, anno_col = "celltypes")
 ```
 
 ``` r
+
 spe
 ```
 
@@ -75,6 +80,7 @@ spe
     ## imgData names(0):
 
 ``` r
+
 colData(spe)
 ```
 
@@ -112,6 +118,7 @@ function `plotTissue`.
 The test data is relatively sparse with low-level cell type annotations.
 
 ``` r
+
 col.pal <- c("red3", "royalblue", "gold", "cyan2", "purple3", "darkgreen")
 
 plotTissue(spe, color = cell_annotation, size = 1.5, alpha = 0.8) +
@@ -128,6 +135,7 @@ algorithm is based on Approximate Near Neighbor (ANN) C++ library from
 the RANN package.
 
 ``` r
+
 fnc <- findNearCells(spe, k = 100)
 ```
 
@@ -135,6 +143,7 @@ The output of `findNearCells` function includes two matrix, an
 annotation matrix and a distance matrix.
 
 ``` r
+
 lapply(fnc, function(x) x[1:10, 1:5])
 ```
 
@@ -192,12 +201,14 @@ aimming to genereate a matrix with the probability of each cell
 associating with their 100 nearest cells.
 
 ``` r
+
 pm <- scanHoods(fnc$distance)
 ```
 
 The resulting
 
 ``` r
+
 pm[1:10, 1:5]
 ```
 
@@ -228,6 +239,7 @@ We can then merge the probabilities by the cell types of the 100 nearest
 cells.
 
 ``` r
+
 hoods <- mergeByGroup(pm, fnc$cells)
 ```
 
@@ -235,6 +247,7 @@ Now we have the final probability distribution of each cell all each
 neighborhood.
 
 ``` r
+
 hoods[1:10, ]
 ```
 
@@ -269,6 +282,7 @@ probability of the each cell (each row) located in each cell type
 neighborhood. The rowSums of the probability maxtrix will always be 1.
 
 ``` r
+
 plotHoodMat(hoods, n = 10, hm_height = 5)
 ```
 
@@ -278,6 +292,7 @@ Or to check the cells-of-interest with the parameter `targetCells`
 within the function
 
 ``` r
+
 plotHoodMat(hoods, targetCells = c("Lung9_Rep1_5_1975", "Lung9_Rep1_5_2712"), hm_height = 3)
 ```
 
@@ -288,6 +303,7 @@ object using `mergeHoodSpe` so that we can conduct more
 neighborhood-related analysis.
 
 ``` r
+
 spe <- mergeHoodSpe(spe, hoods)
 ```
 
@@ -298,6 +314,7 @@ tissue slide, i.e. where neighborhood is more distinct and where is more
 mixed.
 
 ``` r
+
 spe <- calcMetrics(spe, pm_cols = colnames(hoods))
 ```
 
@@ -311,6 +328,7 @@ means the cell is located in a mixed neighborhood, and the probability
 is about 50% to 50%.
 
 ``` r
+
 plotTissue(spe, size = 1.5, color = entropy) +
   scale_color_scico(palette = "tokyo")
 ```
@@ -318,6 +336,7 @@ plotTissue(spe, size = 1.5, color = entropy) +
 ![](Quick_start_files/figure-html/unnamed-chunk-19-1.png)
 
 ``` r
+
 plotTissue(spe, size = 1.5, color = perplexity) +
   scale_color_scico(palette = "tokyo")
 ```
@@ -331,6 +350,7 @@ cells and stromal cells are more likely to colocalize, epithelial cells
 and dividing cells are more likely to colocalize.
 
 ``` r
+
 plotColocal(spe, pm_cols = colnames(hoods))
 ```
 
@@ -341,6 +361,7 @@ using `clustByHood`, it is based on the k-means algorithm and here we
 set k to 10.
 
 ``` r
+
 spe <- clustByHood(spe, pm_cols = colnames(hoods), k = 10)
 ```
 
@@ -348,6 +369,7 @@ We can see what are the neighborhood distributions look like in each
 cluster using `plotProbDist`.
 
 ``` r
+
 plotProbDist(spe, pm_cols = colnames(hoods), by_cluster = TRUE, plot_all = TRUE, show_clusters = as.character(seq(10)))
 ```
 
@@ -356,6 +378,7 @@ plotProbDist(spe, pm_cols = colnames(hoods), by_cluster = TRUE, plot_all = TRUE,
 We can plot the clusters on the tissue slide, agian using `plotTissue`.
 
 ``` r
+
 plotTissue(spe, color = clusters)
 ```
 
@@ -364,12 +387,13 @@ plotTissue(spe, color = clusters)
 ## Session info
 
 ``` r
+
 sessionInfo()
 ```
 
-    ## R version 4.5.2 (2025-10-31)
+    ## R version 4.6.1 (2026-06-24)
     ## Platform: x86_64-pc-linux-gnu
-    ## Running under: Ubuntu 24.04.3 LTS
+    ## Running under: Ubuntu 24.04.5 LTS
     ## 
     ## Matrix products: default
     ## BLAS:   /usr/lib/x86_64-linux-gnu/openblas-pthread/libblas.so.3 
@@ -389,36 +413,37 @@ sessionInfo()
     ## [8] base     
     ## 
     ## other attached packages:
-    ##  [1] scico_1.5.0                 hoodscanR_1.7.2            
-    ##  [3] SpatialExperiment_1.20.0    SingleCellExperiment_1.32.0
-    ##  [5] SummarizedExperiment_1.40.0 Biobase_2.70.0             
-    ##  [7] GenomicRanges_1.62.0        Seqinfo_1.0.0              
-    ##  [9] IRanges_2.44.0              S4Vectors_0.48.0           
-    ## [11] BiocGenerics_0.56.0         generics_0.1.4             
-    ## [13] MatrixGenerics_1.22.0       matrixStats_1.5.0          
-    ## [15] ggplot2_4.0.0               BiocStyle_2.38.0           
+    ##  [1] scico_1.5.0                 hoodscanR_1.11.1           
+    ##  [3] SpatialExperiment_1.22.0    SingleCellExperiment_1.34.0
+    ##  [5] SummarizedExperiment_1.42.0 Biobase_2.72.0             
+    ##  [7] GenomicRanges_1.64.0        Seqinfo_1.2.0              
+    ##  [9] IRanges_2.46.0              S4Vectors_0.50.3           
+    ## [11] BiocGenerics_0.58.1         generics_0.1.4             
+    ## [13] MatrixGenerics_1.24.0       matrixStats_1.5.0          
+    ## [15] ggplot2_4.0.3               BiocStyle_2.40.0           
     ## 
     ## loaded via a namespace (and not attached):
-    ##  [1] shape_1.4.6.1         circlize_0.4.16       gtable_0.3.6         
-    ##  [4] rjson_0.2.23          xfun_0.54             bslib_0.9.0          
-    ##  [7] GlobalOptions_0.1.2   lattice_0.22-7        vctrs_0.6.5          
-    ## [10] tools_4.5.2           parallel_4.5.2        tibble_3.3.0         
-    ## [13] cluster_2.1.8.1       pkgconfig_2.0.3       Matrix_1.7-4         
-    ## [16] RColorBrewer_1.1-3    S7_0.2.0              desc_1.4.3           
-    ## [19] lifecycle_1.0.4       compiler_4.5.2        farver_2.1.2         
-    ## [22] textshaping_1.0.4     codetools_0.2-20      ComplexHeatmap_2.26.0
-    ## [25] clue_0.3-66           htmltools_0.5.8.1     sass_0.4.10          
-    ## [28] yaml_2.3.10           crayon_1.5.3          pillar_1.11.1        
-    ## [31] pkgdown_2.2.0         jquerylib_0.1.4       DelayedArray_0.36.0  
-    ## [34] cachem_1.1.0          magick_2.9.0          iterators_1.0.14     
+    ##  [1] shape_1.4.6.1         circlize_0.4.18       gtable_0.3.6         
+    ##  [4] rjson_0.2.23          xfun_0.62             bslib_0.12.0         
+    ##  [7] GlobalOptions_0.1.4   lattice_0.22-9        vctrs_0.7.3          
+    ## [10] tools_4.6.1           parallel_4.6.1        tibble_3.3.1         
+    ## [13] cluster_2.1.8.2       pkgconfig_2.0.3       Matrix_1.7-5         
+    ## [16] RColorBrewer_1.1-3    S7_0.2.2              desc_1.4.3           
+    ## [19] lifecycle_1.0.5       compiler_4.6.1        farver_2.1.2         
+    ## [22] textshaping_1.0.5     codetools_0.2-20      ComplexHeatmap_2.28.0
+    ## [25] clue_0.3-68           htmltools_0.5.9       sass_0.4.10          
+    ## [28] yaml_2.3.12           crayon_1.5.3          pillar_1.11.1        
+    ## [31] pkgdown_2.2.1         jquerylib_0.1.4       cachem_1.1.0         
+    ## [34] DelayedArray_0.38.2   iterators_1.0.14      magick_2.9.1         
     ## [37] abind_1.4-8           foreach_1.5.2         tidyselect_1.2.1     
-    ## [40] digest_0.6.37         dplyr_1.1.4           bookdown_0.45        
-    ## [43] labeling_0.4.3        fastmap_1.2.0         grid_4.5.2           
-    ## [46] colorspace_2.1-2      cli_3.6.5             SparseArray_1.10.1   
-    ## [49] magrittr_2.0.4        S4Arrays_1.10.0       withr_3.0.2          
-    ## [52] scales_1.4.0          rmarkdown_2.30        XVector_0.50.0       
-    ## [55] RANN_2.6.2            GetoptLong_1.0.5      png_0.1-8            
-    ## [58] ragg_1.5.0            evaluate_1.0.5        knitr_1.50           
-    ## [61] doParallel_1.0.17     rlang_1.1.6           Rcpp_1.1.0           
-    ## [64] glue_1.8.0            BiocManager_1.30.26   jsonlite_2.0.0       
-    ## [67] R6_2.6.1              systemfonts_1.3.1     fs_1.6.6
+    ## [40] digest_0.6.39         dplyr_1.2.1           bookdown_0.48        
+    ## [43] labeling_0.4.3        fastmap_1.2.0         grid_4.6.1           
+    ## [46] colorspace_2.1-4      cli_3.6.6             SparseArray_1.12.3   
+    ## [49] magrittr_2.0.5        S4Arrays_1.12.1       withr_3.0.3          
+    ## [52] scales_1.4.0          rmarkdown_2.32        XVector_0.52.0       
+    ## [55] otel_0.2.0            RANN_2.6.3            GetoptLong_1.1.1     
+    ## [58] png_0.1-9             ragg_1.5.2            evaluate_1.0.5       
+    ## [61] knitr_1.52            doParallel_1.0.17     rlang_1.3.0          
+    ## [64] Rcpp_1.1.2            glue_1.8.1            BiocManager_1.30.27  
+    ## [67] jsonlite_2.0.0        R6_2.6.1              systemfonts_1.3.2    
+    ## [70] fs_2.1.0
